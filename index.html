@@ -1,0 +1,181 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini E-Learning Platform</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        h1, h2 {
+            color: #444;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .course-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin: 10px 0;
+            background-color: #fff;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        .course-card:hover {
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #detail {
+            display: none;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        .progress {
+            font-weight: bold;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="home">
+            <h1>Available Courses</h1>
+            <div id="course-list"></div>
+        </div>
+        <div id="detail">
+            <button id="back">Back to Home</button>
+            <h1 id="course-title"></h1>
+            <p id="course-desc"></p>
+            <h2>Lessons</h2>
+            <ul id="lessons"></ul>
+            <p class="progress" id="progress"></p>
+            <button id="complete-btn">Mark as Completed</button>
+        </div>
+    </div>
+
+    <script>
+        // Course data stored in JavaScript array
+        let courses = [
+            {
+                id: 1,
+                title: "Introduction to JavaScript",
+                desc: "Learn the basics of JavaScript programming.",
+                lessons: ["Variables and Data Types", "Functions", "Loops and Conditionals", "DOM Manipulation"],
+                completed: false
+            },
+            {
+                id: 2,
+                title: "HTML & CSS Fundamentals",
+                desc: "Build beautiful web pages with HTML and CSS.",
+                lessons: ["HTML Structure", "CSS Styling", "Responsive Design", "Flexbox and Grid"],
+                completed: false
+            },
+            {
+                id: 3,
+                title: "Web Development Basics",
+                desc: "Get started with web development concepts.",
+                lessons: ["HTTP Basics", "APIs", "Version Control with Git"],
+                completed: false
+            }
+        ];
+
+        // Load from localStorage if available
+        const storageKey = 'elearning-courses';
+        const savedCourses = localStorage.getItem(storageKey);
+        if (savedCourses) {
+            courses = JSON.parse(savedCourses);
+        }
+
+        // Function to render home page
+        function renderHome() {
+            const courseList = document.getElementById('course-list');
+            courseList.innerHTML = '';
+            courses.forEach(course => {
+                const card = document.createElement('div');
+                card.className = 'course-card';
+                card.innerHTML = `
+                    <h3>${course.title}</h3>
+                    <p>${course.desc}</p>
+                    <p>${course.completed ? 'Completed' : 'Not Started'}</p>
+                `;
+                card.onclick = () => showDetail(course.id);
+                courseList.appendChild(card);
+            });
+        }
+
+        // Function to show course detail
+        function showDetail(id) {
+            const course = courses.find(c => c.id === id);
+            if (!course) return;
+
+            document.getElementById('course-title').textContent = course.title;
+            document.getElementById('course-desc').textContent = course.desc;
+
+            const lessonsList = document.getElementById('lessons');
+            lessonsList.innerHTML = '';
+            course.lessons.forEach(lesson => {
+                const li = document.createElement('li');
+                li.textContent = lesson;
+                lessonsList.appendChild(li);
+            });
+
+            const progress = document.getElementById('progress');
+            progress.textContent = course.completed ? 'Progress: Completed' : 'Progress: Not Started';
+
+            const completeBtn = document.getElementById('complete-btn');
+            if (course.completed) {
+                completeBtn.style.display = 'none';
+            } else {
+                completeBtn.style.display = 'block';
+                completeBtn.onclick = () => markCompleted(id);
+            }
+
+            document.getElementById('home').style.display = 'none';
+            document.getElementById('detail').style.display = 'block';
+        }
+
+        // Function to mark course as completed
+        function markCompleted(id) {
+            const course = courses.find(c => c.id === id);
+            if (course) {
+                course.completed = true;
+                localStorage.setItem(storageKey, JSON.stringify(courses));
+                showDetail(id); // Refresh detail view
+            }
+        }
+
+        // Back button functionality
+        document.getElementById('back').onclick = () => {
+            document.getElementById('detail').style.display = 'none';
+            document.getElementById('home').style.display = 'block';
+            renderHome();
+        };
+
+        // Initial render
+        renderHome();
+    </script>
+</body>
+</html>
